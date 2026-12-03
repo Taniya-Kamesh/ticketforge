@@ -6,11 +6,12 @@ import com.ticketforge.exception.NotAuthorizedException;
 import com.ticketforge.exception.ValidationException;
 import com.ticketforge.model.*;
 import com.ticketforge.util.DBConnection;
+import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-
+@Service
 public class AdminService {
     private final EventDAO eventDAO=new EventDAO();
     private final SeatDAO seatDAO=new SeatDAO();

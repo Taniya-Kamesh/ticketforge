@@ -2,12 +2,16 @@ package com.ticketforge.service;
 
 import com.ticketforge.dao.BookingDAO;
 import com.ticketforge.dao.SeatDAO;
+import com.ticketforge.exception.HoldNotValidException;
 import com.ticketforge.model.Booking;
 import com.ticketforge.util.DBConnection;
+import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 
+@Service
 public class BookingService {
 
     public static final int HOLD_SECONDS=300;
@@ -24,7 +28,8 @@ public class BookingService {
             con.setAutoCommit(false);
             try {
                 if (!seatDAO.confirmHold(con, seatId, userId)) {
-                    throw new IllegalStateException( "Seat " + seatId + " is not held by user " + userId + " (or the hold expired)");
+                    throw new HoldNotValidException(
+                            "Seat " + seatId + " is not held by user " + userId + " (or the hold expired)");
 
                 }
                 Booking booking=new Booking();
@@ -45,5 +50,9 @@ public class BookingService {
         try (Connection con = DBConnection.getConnection()) {
             return seatDAO.releaseExpiredHolds(con);
         }
+    }
+
+    public List<Booking> listBookings(long userId) throws SQLException {
+        return bookingDAO.findByUser(userId);
     }
 }

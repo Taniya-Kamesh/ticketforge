@@ -3,15 +3,17 @@ package com.ticketforge.service;
 import com.ticketforge.dao.UserDAO;
 import com.ticketforge.exception.EmailAlreadyUsedException;
 import com.ticketforge.exception.InvalidCredentialsException;
+import com.ticketforge.exception.NotLoggedInException;
 import com.ticketforge.exception.ValidationException;
 import com.ticketforge.model.Role;
 import com.ticketforge.model.User;
 import com.ticketforge.util.PasswordHasher;
+import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.Optional;
-
+@Service
 public class UserService {
     private final UserDAO userDAO=new UserDAO();
 
@@ -52,5 +54,16 @@ public class UserService {
         }
         return user;
        }
+
+    public User requireUser(Long userId) throws NotLoggedInException, SQLException {
+        if (userId == null) {
+            throw new NotLoggedInException();
+        }
+        Optional<User> found = userDAO.findById(userId);
+        if (!found.isPresent()) {
+            throw new NotLoggedInException();
+        }
+        return found.get();
+    }
 
 }
